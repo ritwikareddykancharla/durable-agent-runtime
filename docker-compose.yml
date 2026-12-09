@@ -1,0 +1,48 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: durable
+      POSTGRES_PASSWORD: durable
+      POSTGRES_DB: durable_agent
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U durable -d durable_agent"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://durable:durable@postgres:5432/durable_agent
+      DURABLE_LLM_MODE: ${DURABLE_LLM_MODE:-offline}
+      HF_TOKEN: ${HF_TOKEN:-}
+    ports:
+      - "8000:8000"
+
+  worker:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://durable:durable@postgres:5432/durable_agent
+      HF_TOKEN: ${HF_TOKEN:-}
+    command:
+      [
+        "uv",
+        "run",
+        "python",
+        "-m",
+        "durable_agent.worker",
+        "--dsn",
+        "postgresql://durable:durable@postgres:5432/durable_agent",
+        "--llm-mode",
+        "${DURABLE_LLM_MODE:-offline}",
+        "--daemon",
+      ]

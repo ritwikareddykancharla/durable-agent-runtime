@@ -1,0 +1,2151 @@
+{
+  "benchmark": "durable-agent-runtime-30-sigkill",
+  "generated_at": "2026-12-09T06:42:42.738409+00:00",
+  "duration_s": 159.95,
+  "llm_mode": "hf",
+  "model": "Qwen/Qwen2.5-72B-Instruct",
+  "endpoint": "https://router.huggingface.co/v1/chat/completions",
+  "cohorts": {
+    "total": 30,
+    "normal": 10,
+    "sigkill_crash": 10,
+    "approval_gated": 10,
+    "total_crash_injected_runs": 15,
+    "total_real_sigkills_durable": 17,
+    "total_real_sigkills_baseline": 17
+  },
+  "comparison": {
+    "baseline": {
+      "zero_loss_completion_rate_pct": 50.0,
+      "crash_lost_progress_rate_pct": 100.0,
+      "lost_progress_runs": 15,
+      "lost_progress_attempts": 17,
+      "duplicate_side_effects": 7,
+      "wasted_llm_steps": 17,
+      "wasted_llm_tokens": 14433,
+      "wasted_llm_cost_usd": 0.00539,
+      "total_tokens": 52785,
+      "total_cost_usd": 0.019623,
+      "checkpoint_overhead_p50_ms": 0.0,
+      "checkpoint_overhead_p95_ms": 0.0
+    },
+    "durable": {
+      "workflow_completion_rate_pct": 100.0,
+      "crash_recovery_rate_pct": 100.0,
+      "lost_progress_runs": 0,
+      "duplicate_side_effects": 0,
+      "wasted_llm_steps": 0,
+      "wasted_llm_tokens": 0,
+      "wasted_llm_cost_usd": 0.0,
+      "replayed_steps_total": 22,
+      "idempotent_receipt_hits_total": 7,
+      "total_tokens": 38409,
+      "total_cost_usd": 0.014256,
+      "checkpoint_writes_total": 144,
+      "checkpoint_overhead_mean_ms": 1.255,
+      "checkpoint_overhead_p50_ms": 0.813,
+      "checkpoint_overhead_p95_ms": 3.794
+    }
+  },
+  "workflows": [
+    {
+      "workflow_id": "N01",
+      "category": "normal",
+      "workflow_type": "fulfillment",
+      "order_id": "ORD-4001",
+      "amount_usd": 180.0,
+      "crash_points": [],
+      "approval_decision": "APPROVED",
+      "scenario_note": "Clean multi-step baseline workflow",
+      "baseline": {
+        "run_id": "baseline-N01",
+        "status": "COMPLETED",
+        "completed": true,
+        "worker_pids": [
+          18838
+        ],
+        "crashes": [],
+        "expected_effects": 3,
+        "actual_external_effects": 3,
+        "duplicate_effects": 0,
+        "lost_progress_attempts": 0,
+        "llm_calls_total": 2,
+        "wasted_llm_steps": 0,
+        "total_tokens_in": 948,
+        "total_tokens_out": 368,
+        "wasted_tokens": 0,
+        "total_cost_usd": 0.00048848,
+        "wasted_cost_usd": 0.0,
+        "wall_time_ms": 10159.36
+      },
+      "durable": {
+        "run_id": "durable-N01",
+        "status": "COMPLETED",
+        "worker_pids": [
+          18844
+        ],
+        "crashes": [],
+        "expected_effects": 3,
+        "actual_external_effects": 3,
+        "duplicate_effects": 0,
+        "replayed_steps": 0,
+        "idempotent_receipt_hits": 0,
+        "llm_steps_executed": 2,
+        "wasted_llm_steps": 0,
+        "llm_tokens_in": 946,
+        "llm_tokens_out": 367,
+        "llm_cost_usd": 0.00048736,
+        "checkpoint_writes": 5,
+        "checkpoint_latencies_ms": [
+          5.173,
+          0.839,
+          0.564,
+          0.48,
+          0.752
+        ],
+        "wall_time_ms": 9754.8,
+        "approval_required": false,
+        "approval_decision": null
+      }
+    },
+    {
+      "workflow_id": "N02",
+      "category": "normal",
+      "workflow_type": "refund",
+      "order_id": "ORD-4002",
+      "amount_usd": 85.5,
+      "crash_points": [],
+      "approval_decision": "APPROVED",
+      "scenario_note": "Clean multi-step baseline workflow",
+      "baseline": {
+        "run_id": "baseline-N02",
+        "status": "COMPLETED",
+        "completed": true,
+        "worker_pids": [
+          18836
+        ],
+        "crashes": [],
+        "expected_effects": 3,
+        "actual_external_effects": 3,
+        "duplicate_effects": 0,
+        "lost_progress_attempts": 0,
+        "llm_calls_total": 2,
+        "wasted_llm_steps": 0,
+        "total_tokens_in": 949,
+        "total_tokens_out": 358,
+        "wasted_tokens": 0,
+        "total_cost_usd": 0.00048484,
+        "wasted_cost_usd": 0.0,
+        "wall_time_ms": 9710.62
+      },
+      "durable": {
+        "run_id": "durable-N02",
+        "status": "COMPLETED",
+        "worker_pids": [
+          18841
+        ],
+        "crashes": [],
+        "expected_effects": 3,
+        "actual_external_effects": 3,
+        "duplicate_effects": 0,
+        "replayed_steps": 0,
+        "idempotent_receipt_hits": 0,
+        "llm_steps_executed": 2,
+        "wasted_llm_steps": 0,
+        "llm_tokens_in": 947,
+        "llm_tokens_out": 368,
+        "llm_cost_usd": 0.00048812,
+        "checkpoint_writes": 5,
+        "checkpoint_latencies_ms": [
+          2.88,
+          0.713,
+          0.541,
+          0.514,
+          1.464
+        ],
+        "wall_time_ms": 10121.22,
+        "approval_required": false,
+        "approval_decision": null
+      }
+    },
+    {
+      "workflow_id": "N03",
+      "category": "normal",
+      "workflow_type": "fulfillment",
+      "order_id": "ORD-4003",
+      "amount_usd": 210.0,
+      "crash_points": [],
+      "approval_decision": "APPROVED",
+      "scenario_note": "Clean multi-step baseline workflow",
+      "baseline": {
+        "run_id": "baseline-N03",
+        "status": "COMPLETED",
+        "completed": true,
+        "worker_pids": [
+          18839
+        ],
+        "crashes": [],
+        "expected_effects": 3,
+        "actual_external_effects": 3,
+        "duplicate_effects": 0,
+        "lost_progress_attempts": 0,
+        "llm_calls_total": 2,
+        "wasted_llm_steps": 0,
+        "total_tokens_in": 943,
+        "total_tokens_out": 372,
+        "wasted_tokens": 0,
+        "total_cost_usd": 0.00048828,
+        "wasted_cost_usd": 0.0,
+        "wall_time_ms": 9999.39
+      },
+      "durable": {
+        "run_id": "durable-N03",
+        "status": "COMPLETED",
+        "worker_pids": [
+          18843
+        ],
+        "crashes": [],
+        "expected_effects": 3,
+        "actual_external_effects": 3,
+        "duplicate_effects": 0,
+        "replayed_steps": 0,
+        "idempotent_receipt_hits": 0,
+        "llm_steps_executed": 2,
+        "wasted_llm_steps": 0,
+        "llm_tokens_in": 938,
+        "llm_tokens_out": 383,
+        "llm_cost_usd": 0.00049088,
+        "checkpoint_writes": 5,
+        "checkpoint_latencies_ms": [
+          3.227,
+          1.63,
+          0.405,
+          0.384,
+          0.865
+        ],
+        "wall_time_ms": 10319.24,
+        "approval_required": false,
+        "approval_decision": null
+      }
+    },
+    {
+      "workflow_id": "N04",
+      "category": "normal",
+      "workflow_type": "refund",
+      "order_id": "ORD-4004",
+      "amount_usd": 42.0,
+      "crash_points": [],
+      "approval_decision": "APPROVED",
+      "scenario_note": "Clean multi-step baseline workflow",
+      "baseline": {
+        "run_id": "baseline-N04",
+        "status": "COMPLETED",
+        "completed": true,
+        "worker_pids": [
+          18835
+        ],
+        "crashes": [],
+        "expected_effects": 3,
+        "actual_external_effects": 3,
+        "duplicate_effects": 0,
+        "lost_progress_attempts": 0,
+        "llm_calls_total": 2,
+        "wasted_llm_steps": 0,
+        "total_tokens_in": 946,
+        "total_tokens_out": 358,
+        "wasted_tokens": 0,
+        "total_cost_usd": 0.00048376,
+        "wasted_cost_usd": 0.0,
+        "wall_time_ms": 10485.42
+      },
+      "durable": {
+        "run_id": "durable-N04",
+        "status": "COMPLETED",
+        "worker_pids": [
+          18846
+        ],
+        "crashes": [],
+        "expected_effects": 3,
+        "actual_external_effects": 3,
+        "duplicate_effects": 0,
+        "replayed_steps": 0,
+        "idempotent_receipt_hits": 0,
+        "llm_steps_executed": 2,
+        "wasted_llm_steps": 0,
+        "llm_tokens_in": 946,
+        "llm_tokens_out": 387,
+        "llm_cost_usd": 0.00049536,
+        "checkpoint_writes": 5,
+        "checkpoint_latencies_ms": [
+          5.704,
+          0.702,
+          0.496,
+          0.557,
+          1.163
+        ],
+        "wall_time_ms": 10542.49,
+        "approval_required": false,
+        "approval_decision": null
+      }
+    },
+    {
+      "workflow_id": "N05",
+      "category": "normal",
+      "workflow_type": "fulfillment",
+      "order_id": "ORD-4005",
+      "amount_usd": 240.0,
+      "crash_points": [],
+      "approval_decision": "APPROVED",
+      "scenario_note": "Clean multi-step baseline workflow",
+      "baseline": {
+        "run_id": "baseline-N05",
+        "status": "COMPLETED",
+        "completed": true,
+        "worker_pids": [
+          18837
+        ],
+        "crashes": [],
+        "expected_effects": 3,
+        "actual_external_effects": 3,
+        "duplicate_effects": 0,
+        "lost_progress_attempts": 0,
+        "llm_calls_total": 2,
+        "wasted_llm_steps": 0,
+        "total_tokens_in": 940,
+        "total_tokens_out": 375,
+        "wasted_tokens": 0,
+        "total_cost_usd": 0.0004884,
+        "wasted_cost_usd": 0.0,
+        "wall_time_ms": 10948.92
+      },
+      "durable": {
+        "run_id": "durable-N05",
+        "status": "COMPLETED",
+        "worker_pids": [
+          18847
+        ],
+        "crashes": [],
+        "expected_effects": 3,
+        "actual_external_effects": 3,
+        "duplicate_effects": 0,
+        "replayed_steps": 0,
+        "idempotent_receipt_hits": 0,
+        "llm_steps_executed": 2,
+        "wasted_llm_steps": 0,
+        "llm_tokens_in": 940,
+        "llm_tokens_out": 368,
+        "llm_cost_usd": 0.0004856,
+        "checkpoint_writes": 5,
+        "checkpoint_latencies_ms": [
+          3.028,
+          0.571,
+          0.432,
+          0.448,
+          1.565
+        ],
+        "wall_time_ms": 10395.48,
+        "approval_required": false,
+        "approval_decision": null
+      }
+    },
+    {
+      "workflow_id": "N06",
+      "category": "normal",
+      "workflow_type": "refund",
+      "order_id": "ORD-4006",
+      "amount_usd": 129.0,
+      "crash_points": [],
+      "approval_decision": "APPROVED",
+      "scenario_note": "Clean multi-step baseline workflow",
+      "baseline": {
+        "run_id": "baseline-N06",
+        "status": "COMPLETED",
+        "completed": true,
+        "worker_pids": [
+          18848
+        ],
+        "crashes": [],
+        "expected_effects": 3,
+        "actual_external_effects": 3,
+        "duplicate_effects": 0,
+        "lost_progress_attempts": 0,
+        "llm_calls_total": 2,
+        "wasted_llm_steps": 0,
+        "total_tokens_in": 950,
+        "total_tokens_out": 340,
+        "wasted_tokens": 0,
+        "total_cost_usd": 0.000478,
+        "wasted_cost_usd": 0.0,
+        "wall_time_ms": 10717.22
+      },
+      "durable": {
+        "run_id": "durable-N06",
+        "status": "COMPLETED",
+        "worker_pids": [
+          18863
+        ],
+        "crashes": [],
+        "expected_effects": 3,
+        "actual_external_effects": 3,
+        "duplicate_effects": 0,
+        "replayed_steps": 0,
+        "idempotent_receipt_hits": 0,
+        "llm_steps_executed": 2,
+        "wasted_llm_steps": 0,
+        "llm_tokens_in": 955,
+        "llm_tokens_out": 370,
+        "llm_cost_usd": 0.0004918,
+        "checkpoint_writes": 5,
+        "checkpoint_latencies_ms": [
+          3.187,
+          0.698,
+          0.433,
+          0.465,
+          2.083
+        ],
+        "wall_time_ms": 11056.93,
+        "approval_required": false,
+        "approval_decision": null
+      }
+    },
+    {
+      "workflow_id": "N07",
+      "category": "normal",
+      "workflow_type": "fulfillment",
+      "order_id": "ORD-4007",
+      "amount_usd": 165.0,
+      "crash_points": [],
+      "approval_decision": "APPROVED",
+      "scenario_note": "Clean multi-step baseline workflow",
+      "baseline": {
+        "run_id": "baseline-N07",
+        "status": "COMPLETED",
+        "completed": true,
+        "worker_pids": [
+          18849
+        ],
+        "crashes": [],
+        "expected_effects": 3,
+        "actual_external_effects": 3,
+        "duplicate_effects": 0,
+        "lost_progress_attempts": 0,
+        "llm_calls_total": 2,
+        "wasted_llm_steps": 0,
+        "total_tokens_in": 945,
+        "total_tokens_out": 365,
+        "wasted_tokens": 0,
+        "total_cost_usd": 0.0004862,
+        "wasted_cost_usd": 0.0,
+        "wall_time_ms": 11116.03
+      },
+      "durable": {
+        "run_id": "durable-N07",
+        "status": "COMPLETED",
+        "worker_pids": [
+          18864
+        ],
+        "crashes": [],
+        "expected_effects": 3,
+        "actual_external_effects": 3,
+        "duplicate_effects": 0,
+        "replayed_steps": 0,
+        "idempotent_receipt_hits": 0,
+        "llm_steps_executed": 2,
+        "wasted_llm_steps": 0,
+        "llm_tokens_in": 943,
+        "llm_tokens_out": 365,
+        "llm_cost_usd": 0.00048548,
+        "checkpoint_writes": 5,
+        "checkpoint_latencies_ms": [
+          6.162,
+          2.21,
+          1.636,
+          0.416,
+          1.427
+        ],
+        "wall_time_ms": 10336.86,
+        "approval_required": false,
+        "approval_decision": null
+      }
+    },
+    {
+      "workflow_id": "N08",
+      "category": "normal",
+      "workflow_type": "refund",
+      "order_id": "ORD-4008",
+      "amount_usd": 195.0,
+      "crash_points": [],
+      "approval_decision": "APPROVED",
+      "scenario_note": "Clean multi-step baseline workflow",
+      "baseline": {
+        "run_id": "baseline-N08",
+        "status": "COMPLETED",
+        "completed": true,
+        "worker_pids": [
+          18850
+        ],
+        "crashes": [],
+        "expected_effects": 3,
+        "actual_external_effects": 3,
+        "duplicate_effects": 0,
+        "lost_progress_attempts": 0,
+        "llm_calls_total": 2,
+        "wasted_llm_steps": 0,
+        "total_tokens_in": 956,
+        "total_tokens_out": 383,
+        "wasted_tokens": 0,
+        "total_cost_usd": 0.00049736,
+        "wasted_cost_usd": 0.0,
+        "wall_time_ms": 11808.02
+      },
+      "durable": {
+        "run_id": "durable-N08",
+        "status": "COMPLETED",
+        "worker_pids": [
+          18865
+        ],
+        "crashes": [],
+        "expected_effects": 3,
+        "actual_external_effects": 3,
+        "duplicate_effects": 0,
+        "replayed_steps": 0,
+        "idempotent_receipt_hits": 0,
+        "llm_steps_executed": 2,
+        "wasted_llm_steps": 0,
+        "llm_tokens_in": 957,
+        "llm_tokens_out": 355,
+        "llm_cost_usd": 0.00048652,
+        "checkpoint_writes": 5,
+        "checkpoint_latencies_ms": [
+          2.371,
+          1.372,
+          0.572,
+          1.093,
+          1.151
+        ],
+        "wall_time_ms": 10606.66,
+        "approval_required": false,
+        "approval_decision": null
+      }
+    },
+    {
+      "workflow_id": "N09",
+      "category": "normal",
+      "workflow_type": "fulfillment",
+      "order_id": "ORD-4009",
+      "amount_usd": 220.0,
+      "crash_points": [],
+      "approval_decision": "APPROVED",
+      "scenario_note": "Clean multi-step baseline workflow",
+      "baseline": {
+        "run_id": "baseline-N09",
+        "status": "COMPLETED",
+        "completed": true,
+        "worker_pids": [
+          18860
+        ],
+        "crashes": [],
+        "expected_effects": 3,
+        "actual_external_effects": 3,
+        "duplicate_effects": 0,
+        "lost_progress_attempts": 0,
+        "llm_calls_total": 2,
+        "wasted_llm_steps": 0,
+        "total_tokens_in": 946,
+        "total_tokens_out": 373,
+        "wasted_tokens": 0,
+        "total_cost_usd": 0.00048976,
+        "wasted_cost_usd": 0.0,
+        "wall_time_ms": 12148.49
+      },
+      "durable": {
+        "run_id": "durable-N09",
+        "status": "COMPLETED",
+        "worker_pids": [
+          18871
+        ],
+        "crashes": [],
+        "expected_effects": 3,
+        "actual_external_effects": 3,
+        "duplicate_effects": 0,
+        "replayed_steps": 0,
+        "idempotent_receipt_hits": 0,
+        "llm_steps_executed": 2,
+        "wasted_llm_steps": 0,
+        "llm_tokens_in": 948,
+        "llm_tokens_out": 361,
+        "llm_cost_usd": 0.00048568,
+        "checkpoint_writes": 5,
+        "checkpoint_latencies_ms": [
+          1.36,
+          0.668,
+          0.527,
+          0.636,
+          2.13
+        ],
+        "wall_time_ms": 9749.22,
+        "approval_required": false,
+        "approval_decision": null
+      }
+    },
+    {
+      "workflow_id": "N10",
+      "category": "normal",
+      "workflow_type": "refund",
+      "order_id": "ORD-4010",
+      "amount_usd": 74.25,
+      "crash_points": [],
+      "approval_decision": "APPROVED",
+      "scenario_note": "Clean multi-step baseline workflow",
+      "baseline": {
+        "run_id": "baseline-N10",
+        "status": "COMPLETED",
+        "completed": true,
+        "worker_pids": [
+          18861
+        ],
+        "crashes": [],
+        "expected_effects": 3,
+        "actual_external_effects": 3,
+        "duplicate_effects": 0,
+        "lost_progress_attempts": 0,
+        "llm_calls_total": 2,
+        "wasted_llm_steps": 0,
+        "total_tokens_in": 954,
+        "total_tokens_out": 366,
+        "wasted_tokens": 0,
+        "total_cost_usd": 0.00048984,
+        "wasted_cost_usd": 0.0,
+        "wall_time_ms": 11477.58
+      },
+      "durable": {
+        "run_id": "durable-N10",
+        "status": "COMPLETED",
+        "worker_pids": [
+          18869
+        ],
+        "crashes": [],
+        "expected_effects": 3,
+        "actual_external_effects": 3,
+        "duplicate_effects": 0,
+        "replayed_steps": 0,
+        "idempotent_receipt_hits": 0,
+        "llm_steps_executed": 2,
+        "wasted_llm_steps": 0,
+        "llm_tokens_in": 953,
+        "llm_tokens_out": 347,
+        "llm_cost_usd": 0.00048188,
+        "checkpoint_writes": 5,
+        "checkpoint_latencies_ms": [
+          3.653,
+          0.709,
+          0.567,
+          0.549,
+          1.093
+        ],
+        "wall_time_ms": 9220.38,
+        "approval_required": false,
+        "approval_decision": null
+      }
+    },
+    {
+      "workflow_id": "C01",
+      "category": "crash",
+      "workflow_type": "refund",
+      "order_id": "ORD-5001",
+      "amount_usd": 145.0,
+      "crash_points": [
+        "after_plan"
+      ],
+      "approval_decision": "APPROVED",
+      "scenario_note": "SIGKILL right after Step 0 LLM_PLAN",
+      "baseline": {
+        "run_id": "baseline-C01",
+        "status": "COMPLETED",
+        "completed": true,
+        "worker_pids": [
+          18875,
+          18881
+        ],
+        "crashes": [
+          {
+            "crash_point": "after_plan",
+            "killed_pid": 18875,
+            "exit_code": -9,
+            "killed_at": 1796798612.248977
+          }
+        ],
+        "expected_effects": 3,
+        "actual_external_effects": 3,
+        "duplicate_effects": 0,
+        "lost_progress_attempts": 1,
+        "llm_calls_total": 3,
+        "wasted_llm_steps": 1,
+        "total_tokens_in": 1514,
+        "total_tokens_out": 671,
+        "wasted_tokens": 851,
+        "total_cost_usd": 0.00081344,
+        "wasted_cost_usd": 0.0003178,
+        "wall_time_ms": 19007.64
+      },
+      "durable": {
+        "run_id": "durable-C01",
+        "status": "COMPLETED",
+        "worker_pids": [
+          18964,
+          18969
+        ],
+        "crashes": [
+          {
+            "crash_point": "after_plan",
+            "killed_pid": 18964,
+            "exit_code": -9,
+            "killed_at": 1796798631.8815548
+          }
+        ],
+        "expected_effects": 3,
+        "actual_external_effects": 3,
+        "duplicate_effects": 0,
+        "replayed_steps": 1,
+        "idempotent_receipt_hits": 0,
+        "llm_steps_executed": 2,
+        "wasted_llm_steps": 0,
+        "llm_tokens_in": 948,
+        "llm_tokens_out": 380,
+        "llm_cost_usd": 0.00049328,
+        "checkpoint_writes": 5,
+        "checkpoint_latencies_ms": [
+          3.21,
+          0.444,
+          0.433,
+          0.399,
+          1.123
+        ],
+        "wall_time_ms": 11187.76,
+        "approval_required": false,
+        "approval_decision": null
+      }
+    },
+    {
+      "workflow_id": "C02",
+      "category": "crash",
+      "workflow_type": "fulfillment",
+      "order_id": "ORD-5002",
+      "amount_usd": 190.0,
+      "crash_points": [
+        "after_plan"
+      ],
+      "approval_decision": "APPROVED",
+      "scenario_note": "SIGKILL right after Step 0 LLM_PLAN",
+      "baseline": {
+        "run_id": "baseline-C02",
+        "status": "COMPLETED",
+        "completed": true,
+        "worker_pids": [
+          18876,
+          18882
+        ],
+        "crashes": [
+          {
+            "crash_point": "after_plan",
+            "killed_pid": 18876,
+            "exit_code": -9,
+            "killed_at": 1796798612.687907
+          }
+        ],
+        "expected_effects": 3,
+        "actual_external_effects": 3,
+        "duplicate_effects": 0,
+        "lost_progress_attempts": 1,
+        "llm_calls_total": 3,
+        "wasted_llm_steps": 1,
+        "total_tokens_in": 1509,
+        "total_tokens_out": 701,
+        "wasted_tokens": 876,
+        "total_cost_usd": 0.00082364,
+        "wasted_cost_usd": 0.0003278,
+        "wall_time_ms": 19201.62
+      },
+      "durable": {
+        "run_id": "durable-C02",
+        "status": "COMPLETED",
+        "worker_pids": [
+          18966,
+          18970
+        ],
+        "crashes": [
+          {
+            "crash_point": "after_plan",
+            "killed_pid": 18966,
+            "exit_code": -9,
+            "killed_at": 1796798632.12416
+          }
+        ],
+        "expected_effects": 3,
+        "actual_external_effects": 3,
+        "duplicate_effects": 0,
+        "replayed_steps": 1,
+        "idempotent_receipt_hits": 0,
+        "llm_steps_executed": 2,
+        "wasted_llm_steps": 0,
+        "llm_tokens_in": 942,
+        "llm_tokens_out": 380,
+        "llm_cost_usd": 0.00049112,
+        "checkpoint_writes": 5,
+        "checkpoint_latencies_ms": [
+          1.883,
+          1.979,
+          0.684,
+          0.58,
+          0.813
+        ],
+        "wall_time_ms": 10929.07,
+        "approval_required": false,
+        "approval_decision": null
+      }
+    },
+    {
+      "workflow_id": "C03",
+      "category": "crash",
+      "workflow_type": "refund",
+      "order_id": "ORD-5003",
+      "amount_usd": 215.0,
+      "crash_points": [
+        "after_plan"
+      ],
+      "approval_decision": "APPROVED",
+      "scenario_note": "SIGKILL right after Step 0 LLM_PLAN",
+      "baseline": {
+        "run_id": "baseline-C03",
+        "status": "COMPLETED",
+        "completed": true,
+        "worker_pids": [
+          18877,
+          18883
+        ],
+        "crashes": [
+          {
+            "crash_point": "after_plan",
+            "killed_pid": 18877,
+            "exit_code": -9,
+            "killed_at": 1796798612.88194
+          }
+        ],
+        "expected_effects": 3,
+        "actual_external_effects": 3,
+        "duplicate_effects": 0,
+        "lost_progress_attempts": 1,
+        "llm_calls_total": 3,
+        "wasted_llm_steps": 1,
+        "total_tokens_in": 1517,
+        "total_tokens_out": 658,
+        "wasted_tokens": 867,
+        "total_cost_usd": 0.00080932,
+        "wasted_cost_usd": 0.00032416,
+        "wall_time_ms": 17881.64
+      },
+      "durable": {
+        "run_id": "durable-C03",
+        "status": "COMPLETED",
+        "worker_pids": [
+          18963,
+          18968
+        ],
+        "crashes": [
+          {
+            "crash_point": "after_plan",
+            "killed_pid": 18963,
+            "exit_code": -9,
+            "killed_at": 1796798631.109925
+          }
+        ],
+        "expected_effects": 3,
+        "actual_external_effects": 3,
+        "duplicate_effects": 0,
+        "replayed_steps": 1,
+        "idempotent_receipt_hits": 0,
+        "llm_steps_executed": 2,
+        "wasted_llm_steps": 0,
+        "llm_tokens_in": 952,
+        "llm_tokens_out": 370,
+        "llm_cost_usd": 0.00049072,
+        "checkpoint_writes": 5,
+        "checkpoint_latencies_ms": [
+          4.683,
+          0.488,
+          0.461,
+          0.415,
+          1.373
+        ],
+        "wall_time_ms": 11149.71,
+        "approval_required": false,
+        "approval_decision": null
+      }
+    },
+    {
+      "workflow_id": "C04",
+      "category": "crash",
+      "workflow_type": "fulfillment",
+      "order_id": "ORD-5004",
+      "amount_usd": 230.0,
+      "crash_points": [
+        "after_plan"
+      ],
+      "approval_decision": "APPROVED",
+      "scenario_note": "SIGKILL right after Step 0 LLM_PLAN",
+      "baseline": {
+        "run_id": "baseline-C04",
+        "status": "COMPLETED",
+        "completed": true,
+        "worker_pids": [
+          18878,
+          18884
+        ],
+        "crashes": [
+          {
+            "crash_point": "after_plan",
+            "killed_pid": 18878,
+            "exit_code": -9,
+            "killed_at": 1796798613.574215
+          }
+        ],
+        "expected_effects": 3,
+        "actual_external_effects": 3,
+        "duplicate_effects": 0,
+        "lost_progress_attempts": 1,
+        "llm_calls_total": 3,
+        "wasted_llm_steps": 1,
+        "total_tokens_in": 1520,
+        "total_tokens_out": 687,
+        "wasted_tokens": 872,
+        "total_cost_usd": 0.000822,
+        "wasted_cost_usd": 0.000326,
+        "wall_time_ms": 18450.64
+      },
+      "durable": {
+        "run_id": "durable-C04",
+        "status": "COMPLETED",
+        "worker_pids": [
+          18967,
+          18972
+        ],
+        "crashes": [
+          {
+            "crash_point": "after_plan",
+            "killed_pid": 18967,
+            "exit_code": -9,
+            "killed_at": 1796798632.47452
+          }
+        ],
+        "expected_effects": 3,
+        "actual_external_effects": 3,
+        "duplicate_effects": 0,
+        "replayed_steps": 1,
+        "idempotent_receipt_hits": 0,
+        "llm_steps_executed": 2,
+        "wasted_llm_steps": 0,
+        "llm_tokens_in": 949,
+        "llm_tokens_out": 367,
+        "llm_cost_usd": 0.00048844,
+        "checkpoint_writes": 5,
+        "checkpoint_latencies_ms": [
+          1.764,
+          0.523,
+          0.769,
+          0.966,
+          0.891
+        ],
+        "wall_time_ms": 10751.67,
+        "approval_required": false,
+        "approval_decision": null
+      }
+    },
+    {
+      "workflow_id": "C05",
+      "category": "crash",
+      "workflow_type": "refund",
+      "order_id": "ORD-5005",
+      "amount_usd": 179.99,
+      "crash_points": [
+        "after_plan"
+      ],
+      "approval_decision": "APPROVED",
+      "scenario_note": "SIGKILL right after Step 0 LLM_PLAN",
+      "baseline": {
+        "run_id": "baseline-C05",
+        "status": "COMPLETED",
+        "completed": true,
+        "worker_pids": [
+          18879,
+          18885
+        ],
+        "crashes": [
+          {
+            "crash_point": "after_plan",
+            "killed_pid": 18879,
+            "exit_code": -9,
+            "killed_at": 1796798614.1314712
+          }
+        ],
+        "expected_effects": 3,
+        "actual_external_effects": 3,
+        "duplicate_effects": 0,
+        "lost_progress_attempts": 1,
+        "llm_calls_total": 3,
+        "wasted_llm_steps": 1,
+        "total_tokens_in": 1520,
+        "total_tokens_out": 654,
+        "wasted_tokens": 858,
+        "total_cost_usd": 0.0008088,
+        "wasted_cost_usd": 0.00032052,
+        "wall_time_ms": 17851.79
+      },
+      "durable": {
+        "run_id": "durable-C05",
+        "status": "COMPLETED",
+        "worker_pids": [
+          18965,
+          18971
+        ],
+        "crashes": [
+          {
+            "crash_point": "after_plan",
+            "killed_pid": 18965,
+            "exit_code": -9,
+            "killed_at": 1796798632.17655
+          }
+        ],
+        "expected_effects": 3,
+        "actual_external_effects": 3,
+        "duplicate_effects": 0,
+        "replayed_steps": 1,
+        "idempotent_receipt_hits": 0,
+        "llm_steps_executed": 2,
+        "wasted_llm_steps": 0,
+        "llm_tokens_in": 951,
+        "llm_tokens_out": 356,
+        "llm_cost_usd": 0.00048476,
+        "checkpoint_writes": 5,
+        "checkpoint_latencies_ms": [
+          1.129,
+          1.02,
+          0.97,
+          0.678,
+          0.671
+        ],
+        "wall_time_ms": 11100.83,
+        "approval_required": false,
+        "approval_decision": null
+      }
+    },
+    {
+      "workflow_id": "C06",
+      "category": "crash",
+      "workflow_type": "refund",
+      "order_id": "ORD-5006",
+      "amount_usd": 229.0,
+      "crash_points": [
+        "after_tool_before_journal"
+      ],
+      "approval_decision": "APPROVED",
+      "scenario_note": "SIGKILL after Step 1 tool effect before journal commit",
+      "baseline": {
+        "run_id": "baseline-C06",
+        "status": "COMPLETED",
+        "completed": true,
+        "worker_pids": [
+          18974,
+          18980
+        ],
+        "crashes": [
+          {
+            "crash_point": "after_tool_before_journal",
+            "killed_pid": 18974,
+            "exit_code": -9,
+            "killed_at": 1796798641.3445241
+          }
+        ],
+        "expected_effects": 3,
+        "actual_external_effects": 4,
+        "duplicate_effects": 1,
+        "lost_progress_attempts": 1,
+        "llm_calls_total": 3,
+        "wasted_llm_steps": 1,
+        "total_tokens_in": 1518,
+        "total_tokens_out": 679,
+        "wasted_tokens": 872,
+        "total_cost_usd": 0.00081808,
+        "wasted_cost_usd": 0.00032612,
+        "wall_time_ms": 17284.61
+      },
+      "durable": {
+        "run_id": "durable-C06",
+        "status": "COMPLETED",
+        "worker_pids": [
+          18996,
+          19003
+        ],
+        "crashes": [
+          {
+            "crash_point": "after_tool_before_journal",
+            "killed_pid": 18996,
+            "exit_code": -9,
+            "killed_at": 1796798658.927088
+          }
+        ],
+        "expected_effects": 3,
+        "actual_external_effects": 3,
+        "duplicate_effects": 0,
+        "replayed_steps": 1,
+        "idempotent_receipt_hits": 1,
+        "llm_steps_executed": 2,
+        "wasted_llm_steps": 0,
+        "llm_tokens_in": 950,
+        "llm_tokens_out": 374,
+        "llm_cost_usd": 0.0004916,
+        "checkpoint_writes": 5,
+        "checkpoint_latencies_ms": [
+          3.038,
+          0.939,
+          0.585,
+          0.563,
+          1.11
+        ],
+        "wall_time_ms": 10482.35,
+        "approval_required": false,
+        "approval_decision": null
+      }
+    },
+    {
+      "workflow_id": "C07",
+      "category": "crash",
+      "workflow_type": "fulfillment",
+      "order_id": "ORD-5007",
+      "amount_usd": 240.0,
+      "crash_points": [
+        "after_tool_before_journal"
+      ],
+      "approval_decision": "APPROVED",
+      "scenario_note": "SIGKILL after Step 1 tool effect before journal commit",
+      "baseline": {
+        "run_id": "baseline-C07",
+        "status": "COMPLETED",
+        "completed": true,
+        "worker_pids": [
+          18975,
+          18983
+        ],
+        "crashes": [
+          {
+            "crash_point": "after_tool_before_journal",
+            "killed_pid": 18975,
+            "exit_code": -9,
+            "killed_at": 1796798642.732171
+          }
+        ],
+        "expected_effects": 3,
+        "actual_external_effects": 4,
+        "duplicate_effects": 1,
+        "lost_progress_attempts": 1,
+        "llm_calls_total": 3,
+        "wasted_llm_steps": 1,
+        "total_tokens_in": 1515,
+        "total_tokens_out": 713,
+        "wasted_tokens": 890,
+        "total_cost_usd": 0.0008306,
+        "wasted_cost_usd": 0.00033324,
+        "wall_time_ms": 18803.18
+      },
+      "durable": {
+        "run_id": "durable-C07",
+        "status": "COMPLETED",
+        "worker_pids": [
+          18998,
+          19008
+        ],
+        "crashes": [
+          {
+            "crash_point": "after_tool_before_journal",
+            "killed_pid": 18998,
+            "exit_code": -9,
+            "killed_at": 1796798660.966242
+          }
+        ],
+        "expected_effects": 3,
+        "actual_external_effects": 3,
+        "duplicate_effects": 0,
+        "replayed_steps": 1,
+        "idempotent_receipt_hits": 1,
+        "llm_steps_executed": 2,
+        "wasted_llm_steps": 0,
+        "llm_tokens_in": 950,
+        "llm_tokens_out": 382,
+        "llm_cost_usd": 0.0004948,
+        "checkpoint_writes": 5,
+        "checkpoint_latencies_ms": [
+          1.361,
+          0.547,
+          0.534,
+          0.473,
+          1.207
+        ],
+        "wall_time_ms": 10253.78,
+        "approval_required": false,
+        "approval_decision": null
+      }
+    },
+    {
+      "workflow_id": "C08",
+      "category": "crash",
+      "workflow_type": "refund",
+      "order_id": "ORD-5008",
+      "amount_usd": 118.5,
+      "crash_points": [
+        "after_tool_before_journal"
+      ],
+      "approval_decision": "APPROVED",
+      "scenario_note": "SIGKILL after Step 1 tool effect before journal commit",
+      "baseline": {
+        "run_id": "baseline-C08",
+        "status": "COMPLETED",
+        "completed": true,
+        "worker_pids": [
+          18976,
+          18981
+        ],
+        "crashes": [
+          {
+            "crash_point": "after_tool_before_journal",
+            "killed_pid": 18976,
+            "exit_code": -9,
+            "killed_at": 1796798641.648469
+          }
+        ],
+        "expected_effects": 3,
+        "actual_external_effects": 4,
+        "duplicate_effects": 1,
+        "lost_progress_attempts": 1,
+        "llm_calls_total": 3,
+        "wasted_llm_steps": 1,
+        "total_tokens_in": 1518,
+        "total_tokens_out": 648,
+        "wasted_tokens": 858,
+        "total_cost_usd": 0.00080568,
+        "wasted_cost_usd": 0.00032052,
+        "wall_time_ms": 16540.87
+      },
+      "durable": {
+        "run_id": "durable-C08",
+        "status": "COMPLETED",
+        "worker_pids": [
+          18995,
+          19002
+        ],
+        "crashes": [
+          {
+            "crash_point": "after_tool_before_journal",
+            "killed_pid": 18995,
+            "exit_code": -9,
+            "killed_at": 1796798658.459519
+          }
+        ],
+        "expected_effects": 3,
+        "actual_external_effects": 3,
+        "duplicate_effects": 0,
+        "replayed_steps": 1,
+        "idempotent_receipt_hits": 1,
+        "llm_steps_executed": 2,
+        "wasted_llm_steps": 0,
+        "llm_tokens_in": 949,
+        "llm_tokens_out": 355,
+        "llm_cost_usd": 0.00048364,
+        "checkpoint_writes": 5,
+        "checkpoint_latencies_ms": [
+          4.87,
+          0.577,
+          0.442,
+          0.446,
+          0.902
+        ],
+        "wall_time_ms": 9902.6,
+        "approval_required": false,
+        "approval_decision": null
+      }
+    },
+    {
+      "workflow_id": "C09",
+      "category": "crash",
+      "workflow_type": "fulfillment",
+      "order_id": "ORD-5009",
+      "amount_usd": 245.0,
+      "crash_points": [
+        "after_tool_before_journal"
+      ],
+      "approval_decision": "APPROVED",
+      "scenario_note": "SIGKILL after Step 1 tool effect before journal commit",
+      "baseline": {
+        "run_id": "baseline-C09",
+        "status": "COMPLETED",
+        "completed": true,
+        "worker_pids": [
+          18977,
+          18982
+        ],
+        "crashes": [
+          {
+            "crash_point": "after_tool_before_journal",
+            "killed_pid": 18977,
+            "exit_code": -9,
+            "killed_at": 1796798642.181392
+          }
+        ],
+        "expected_effects": 3,
+        "actual_external_effects": 4,
+        "duplicate_effects": 1,
+        "lost_progress_attempts": 1,
+        "llm_calls_total": 3,
+        "wasted_llm_steps": 1,
+        "total_tokens_in": 1510,
+        "total_tokens_out": 702,
+        "wasted_tokens": 876,
+        "total_cost_usd": 0.0008244,
+        "wasted_cost_usd": 0.00032772,
+        "wall_time_ms": 18407.99
+      },
+      "durable": {
+        "run_id": "durable-C09",
+        "status": "COMPLETED",
+        "worker_pids": [
+          18997,
+          19006
+        ],
+        "crashes": [
+          {
+            "crash_point": "after_tool_before_journal",
+            "killed_pid": 18997,
+            "exit_code": -9,
+            "killed_at": 1796798660.6074722
+          }
+        ],
+        "expected_effects": 3,
+        "actual_external_effects": 3,
+        "duplicate_effects": 0,
+        "replayed_steps": 1,
+        "idempotent_receipt_hits": 1,
+        "llm_steps_executed": 2,
+        "wasted_llm_steps": 0,
+        "llm_tokens_in": 944,
+        "llm_tokens_out": 370,
+        "llm_cost_usd": 0.00048784,
+        "checkpoint_writes": 5,
+        "checkpoint_latencies_ms": [
+          1.127,
+          0.446,
+          0.434,
+          0.429,
+          0.935
+        ],
+        "wall_time_ms": 9785.36,
+        "approval_required": false,
+        "approval_decision": null
+      }
+    },
+    {
+      "workflow_id": "C10",
+      "category": "crash",
+      "workflow_type": "refund",
+      "order_id": "ORD-5010",
+      "amount_usd": 239.0,
+      "crash_points": [
+        "after_tool_before_journal"
+      ],
+      "approval_decision": "APPROVED",
+      "scenario_note": "SIGKILL after Step 1 tool effect before journal commit",
+      "baseline": {
+        "run_id": "baseline-C10",
+        "status": "COMPLETED",
+        "completed": true,
+        "worker_pids": [
+          18978,
+          18984
+        ],
+        "crashes": [
+          {
+            "crash_point": "after_tool_before_journal",
+            "killed_pid": 18978,
+            "exit_code": -9,
+            "killed_at": 1796798643.211741
+          }
+        ],
+        "expected_effects": 3,
+        "actual_external_effects": 4,
+        "duplicate_effects": 1,
+        "lost_progress_attempts": 1,
+        "llm_calls_total": 3,
+        "wasted_llm_steps": 1,
+        "total_tokens_in": 1535,
+        "total_tokens_out": 693,
+        "wasted_tokens": 893,
+        "total_cost_usd": 0.0008298,
+        "wasted_cost_usd": 0.00033436,
+        "wall_time_ms": 19361.42
+      },
+      "durable": {
+        "run_id": "durable-C10",
+        "status": "COMPLETED",
+        "worker_pids": [
+          18999,
+          19011
+        ],
+        "crashes": [
+          {
+            "crash_point": "after_tool_before_journal",
+            "killed_pid": 18999,
+            "exit_code": -9,
+            "killed_at": 1796798662.4963698
+          }
+        ],
+        "expected_effects": 3,
+        "actual_external_effects": 3,
+        "duplicate_effects": 0,
+        "replayed_steps": 1,
+        "idempotent_receipt_hits": 1,
+        "llm_steps_executed": 2,
+        "wasted_llm_steps": 0,
+        "llm_tokens_in": 961,
+        "llm_tokens_out": 387,
+        "llm_cost_usd": 0.00050076,
+        "checkpoint_writes": 5,
+        "checkpoint_latencies_ms": [
+          3.112,
+          0.561,
+          0.466,
+          1.824,
+          1.159
+        ],
+        "wall_time_ms": 10952.87,
+        "approval_required": false,
+        "approval_decision": null
+      }
+    },
+    {
+      "workflow_id": "A01",
+      "category": "approval",
+      "workflow_type": "refund",
+      "order_id": "ORD-6001",
+      "amount_usd": 480.0,
+      "crash_points": [],
+      "approval_decision": "APPROVED",
+      "scenario_note": "Clean high-value refund approval",
+      "baseline": {
+        "run_id": "baseline-A01",
+        "status": "COMPLETED",
+        "completed": true,
+        "worker_pids": [
+          19007
+        ],
+        "crashes": [],
+        "expected_effects": 3,
+        "actual_external_effects": 3,
+        "duplicate_effects": 0,
+        "lost_progress_attempts": 0,
+        "llm_calls_total": 2,
+        "wasted_llm_steps": 0,
+        "total_tokens_in": 949,
+        "total_tokens_out": 397,
+        "wasted_tokens": 0,
+        "total_cost_usd": 0.00050044,
+        "wasted_cost_usd": 0.0,
+        "wall_time_ms": 10959.05
+      },
+      "durable": {
+        "run_id": "durable-A01",
+        "status": "COMPLETED",
+        "worker_pids": [
+          19030,
+          19110
+        ],
+        "crashes": [],
+        "expected_effects": 3,
+        "actual_external_effects": 3,
+        "duplicate_effects": 0,
+        "replayed_steps": 1,
+        "idempotent_receipt_hits": 0,
+        "llm_steps_executed": 2,
+        "wasted_llm_steps": 0,
+        "llm_tokens_in": 951,
+        "llm_tokens_out": 383,
+        "llm_cost_usd": 0.00049556,
+        "checkpoint_writes": 5,
+        "checkpoint_latencies_ms": [
+          4.277,
+          0.452,
+          0.433,
+          0.467,
+          1.195
+        ],
+        "wall_time_ms": 11006.99,
+        "approval_required": true,
+        "approval_decision": "APPROVED"
+      }
+    },
+    {
+      "workflow_id": "A02",
+      "category": "approval",
+      "workflow_type": "refund",
+      "order_id": "ORD-6002",
+      "amount_usd": 720.0,
+      "crash_points": [],
+      "approval_decision": "APPROVED",
+      "scenario_note": "Clean high-value refund approval",
+      "baseline": {
+        "run_id": "baseline-A02",
+        "status": "COMPLETED",
+        "completed": true,
+        "worker_pids": [
+          19009
+        ],
+        "crashes": [],
+        "expected_effects": 3,
+        "actual_external_effects": 3,
+        "duplicate_effects": 0,
+        "lost_progress_attempts": 0,
+        "llm_calls_total": 2,
+        "wasted_llm_steps": 0,
+        "total_tokens_in": 954,
+        "total_tokens_out": 379,
+        "wasted_tokens": 0,
+        "total_cost_usd": 0.00049504,
+        "wasted_cost_usd": 0.0,
+        "wall_time_ms": 10784.23
+      },
+      "durable": {
+        "run_id": "durable-A02",
+        "status": "COMPLETED",
+        "worker_pids": [
+          19031,
+          19111
+        ],
+        "crashes": [],
+        "expected_effects": 3,
+        "actual_external_effects": 3,
+        "duplicate_effects": 0,
+        "replayed_steps": 1,
+        "idempotent_receipt_hits": 0,
+        "llm_steps_executed": 2,
+        "wasted_llm_steps": 0,
+        "llm_tokens_in": 953,
+        "llm_tokens_out": 384,
+        "llm_cost_usd": 0.00049668,
+        "checkpoint_writes": 5,
+        "checkpoint_latencies_ms": [
+          3.582,
+          0.554,
+          0.484,
+          0.388,
+          0.935
+        ],
+        "wall_time_ms": 10785.77,
+        "approval_required": true,
+        "approval_decision": "APPROVED"
+      }
+    },
+    {
+      "workflow_id": "A03",
+      "category": "approval",
+      "workflow_type": "fraud_suspension",
+      "order_id": "ORD-6003",
+      "amount_usd": 0.0,
+      "crash_points": [],
+      "approval_decision": "APPROVED",
+      "scenario_note": "Clean fraud account suspension approval",
+      "baseline": {
+        "run_id": "baseline-A03",
+        "status": "COMPLETED",
+        "completed": true,
+        "worker_pids": [
+          19012
+        ],
+        "crashes": [],
+        "expected_effects": 2,
+        "actual_external_effects": 2,
+        "duplicate_effects": 0,
+        "lost_progress_attempts": 0,
+        "llm_calls_total": 2,
+        "wasted_llm_steps": 0,
+        "total_tokens_in": 826,
+        "total_tokens_out": 276,
+        "wasted_tokens": 0,
+        "total_cost_usd": 0.00040776,
+        "wasted_cost_usd": 0.0,
+        "wall_time_ms": 7831.29
+      },
+      "durable": {
+        "run_id": "durable-A03",
+        "status": "COMPLETED",
+        "worker_pids": [
+          19021,
+          19105
+        ],
+        "crashes": [],
+        "expected_effects": 2,
+        "actual_external_effects": 2,
+        "duplicate_effects": 0,
+        "replayed_steps": 1,
+        "idempotent_receipt_hits": 0,
+        "llm_steps_executed": 2,
+        "wasted_llm_steps": 0,
+        "llm_tokens_in": 828,
+        "llm_tokens_out": 269,
+        "llm_cost_usd": 0.00040568,
+        "checkpoint_writes": 4,
+        "checkpoint_latencies_ms": [
+          2.239,
+          0.436,
+          0.409,
+          1.335
+        ],
+        "wall_time_ms": 8703.11,
+        "approval_required": true,
+        "approval_decision": "APPROVED"
+      }
+    },
+    {
+      "workflow_id": "A04",
+      "category": "approval",
+      "workflow_type": "refund",
+      "order_id": "ORD-6004",
+      "amount_usd": 590.0,
+      "crash_points": [],
+      "approval_decision": "APPROVED",
+      "scenario_note": "Clean high-value refund approval",
+      "baseline": {
+        "run_id": "baseline-A04",
+        "status": "COMPLETED",
+        "completed": true,
+        "worker_pids": [
+          19014
+        ],
+        "crashes": [],
+        "expected_effects": 3,
+        "actual_external_effects": 3,
+        "duplicate_effects": 0,
+        "lost_progress_attempts": 0,
+        "llm_calls_total": 2,
+        "wasted_llm_steps": 0,
+        "total_tokens_in": 947,
+        "total_tokens_out": 368,
+        "wasted_tokens": 0,
+        "total_cost_usd": 0.00048812,
+        "wasted_cost_usd": 0.0,
+        "wall_time_ms": 10003.68
+      },
+      "durable": {
+        "run_id": "durable-A04",
+        "status": "COMPLETED",
+        "worker_pids": [
+          19032,
+          19112
+        ],
+        "crashes": [],
+        "expected_effects": 3,
+        "actual_external_effects": 3,
+        "duplicate_effects": 0,
+        "replayed_steps": 1,
+        "idempotent_receipt_hits": 0,
+        "llm_steps_executed": 2,
+        "wasted_llm_steps": 0,
+        "llm_tokens_in": 947,
+        "llm_tokens_out": 381,
+        "llm_cost_usd": 0.00049332,
+        "checkpoint_writes": 5,
+        "checkpoint_latencies_ms": [
+          1.654,
+          0.515,
+          1.086,
+          0.481,
+          1.0
+        ],
+        "wall_time_ms": 10034.19,
+        "approval_required": true,
+        "approval_decision": "APPROVED"
+      }
+    },
+    {
+      "workflow_id": "A05",
+      "category": "approval",
+      "workflow_type": "fraud_suspension",
+      "order_id": "ORD-6005",
+      "amount_usd": 0.0,
+      "crash_points": [],
+      "approval_decision": "REJECTED",
+      "scenario_note": "Human reviewer rejects suspension (0 side effects)",
+      "baseline": {
+        "run_id": "baseline-A05",
+        "status": "REJECTED",
+        "completed": true,
+        "worker_pids": [
+          19015
+        ],
+        "crashes": [],
+        "expected_effects": 0,
+        "actual_external_effects": 0,
+        "duplicate_effects": 0,
+        "lost_progress_attempts": 0,
+        "llm_calls_total": 1,
+        "wasted_llm_steps": 0,
+        "total_tokens_in": 543,
+        "total_tokens_out": 200,
+        "wasted_tokens": 0,
+        "total_cost_usd": 0.00027548,
+        "wasted_cost_usd": 0.0,
+        "wall_time_ms": 5640.61
+      },
+      "durable": {
+        "run_id": "durable-A05",
+        "status": "REJECTED",
+        "worker_pids": [
+          19020,
+          19106
+        ],
+        "crashes": [],
+        "expected_effects": 0,
+        "actual_external_effects": 0,
+        "duplicate_effects": 0,
+        "replayed_steps": 1,
+        "idempotent_receipt_hits": 0,
+        "llm_steps_executed": 1,
+        "wasted_llm_steps": 0,
+        "llm_tokens_in": 543,
+        "llm_tokens_out": 203,
+        "llm_cost_usd": 0.00027668,
+        "checkpoint_writes": 2,
+        "checkpoint_latencies_ms": [
+          1.398,
+          0.417
+        ],
+        "wall_time_ms": 6316.74,
+        "approval_required": true,
+        "approval_decision": "REJECTED"
+      }
+    },
+    {
+      "workflow_id": "A06",
+      "category": "approval",
+      "workflow_type": "refund",
+      "order_id": "ORD-6006",
+      "amount_usd": 650.0,
+      "crash_points": [
+        "while_waiting_approval"
+      ],
+      "approval_decision": "APPROVED",
+      "scenario_note": "SIGKILL while waiting for human approval",
+      "baseline": {
+        "run_id": "baseline-A06",
+        "status": "COMPLETED",
+        "completed": true,
+        "worker_pids": [
+          19107,
+          19120
+        ],
+        "crashes": [
+          {
+            "crash_point": "while_waiting_approval",
+            "killed_pid": 19107,
+            "exit_code": -9,
+            "killed_at": 1796798685.062166
+          }
+        ],
+        "expected_effects": 3,
+        "actual_external_effects": 3,
+        "duplicate_effects": 0,
+        "lost_progress_attempts": 1,
+        "llm_calls_total": 3,
+        "wasted_llm_steps": 1,
+        "total_tokens_in": 1521,
+        "total_tokens_out": 665,
+        "wasted_tokens": 874,
+        "total_cost_usd": 0.00081356,
+        "wasted_cost_usd": 0.00032688,
+        "wall_time_ms": 18531.54
+      },
+      "durable": {
+        "run_id": "durable-A06",
+        "status": "COMPLETED",
+        "worker_pids": [
+          19192,
+          19213
+        ],
+        "crashes": [
+          {
+            "crash_point": "while_waiting_approval",
+            "killed_pid": 19192,
+            "exit_code": -9,
+            "killed_at": 1796798704.1270368
+          }
+        ],
+        "expected_effects": 3,
+        "actual_external_effects": 3,
+        "duplicate_effects": 0,
+        "replayed_steps": 1,
+        "idempotent_receipt_hits": 0,
+        "llm_steps_executed": 2,
+        "wasted_llm_steps": 0,
+        "llm_tokens_in": 955,
+        "llm_tokens_out": 421,
+        "llm_cost_usd": 0.0005122,
+        "checkpoint_writes": 5,
+        "checkpoint_latencies_ms": [
+          1.676,
+          1.375,
+          0.769,
+          0.803,
+          1.457
+        ],
+        "wall_time_ms": 12145.17,
+        "approval_required": true,
+        "approval_decision": "APPROVED"
+      }
+    },
+    {
+      "workflow_id": "A07",
+      "category": "approval",
+      "workflow_type": "fraud_suspension",
+      "order_id": "ORD-6007",
+      "amount_usd": 0.0,
+      "crash_points": [
+        "while_waiting_approval"
+      ],
+      "approval_decision": "APPROVED",
+      "scenario_note": "SIGKILL while waiting for human approval",
+      "baseline": {
+        "run_id": "baseline-A07",
+        "status": "COMPLETED",
+        "completed": true,
+        "worker_pids": [
+          19109,
+          19117
+        ],
+        "crashes": [
+          {
+            "crash_point": "while_waiting_approval",
+            "killed_pid": 19109,
+            "exit_code": -9,
+            "killed_at": 1796798684.665909
+          }
+        ],
+        "expected_effects": 2,
+        "actual_external_effects": 2,
+        "duplicate_effects": 0,
+        "lost_progress_attempts": 1,
+        "llm_calls_total": 3,
+        "wasted_llm_steps": 1,
+        "total_tokens_in": 1368,
+        "total_tokens_out": 456,
+        "wasted_tokens": 741,
+        "total_cost_usd": 0.00067488,
+        "wasted_cost_usd": 0.00027464,
+        "wall_time_ms": 12414.65
+      },
+      "durable": {
+        "run_id": "durable-A07",
+        "status": "COMPLETED",
+        "worker_pids": [
+          19189,
+          19193
+        ],
+        "crashes": [
+          {
+            "crash_point": "while_waiting_approval",
+            "killed_pid": 19189,
+            "exit_code": -9,
+            "killed_at": 1796798697.230622
+          }
+        ],
+        "expected_effects": 2,
+        "actual_external_effects": 2,
+        "duplicate_effects": 0,
+        "replayed_steps": 1,
+        "idempotent_receipt_hits": 0,
+        "llm_steps_executed": 2,
+        "wasted_llm_steps": 0,
+        "llm_tokens_in": 824,
+        "llm_tokens_out": 268,
+        "llm_cost_usd": 0.00040384,
+        "checkpoint_writes": 4,
+        "checkpoint_latencies_ms": [
+          4.131,
+          0.494,
+          0.417,
+          1.417
+        ],
+        "wall_time_ms": 7700.76,
+        "approval_required": true,
+        "approval_decision": "APPROVED"
+      }
+    },
+    {
+      "workflow_id": "A08",
+      "category": "approval",
+      "workflow_type": "refund",
+      "order_id": "ORD-6008",
+      "amount_usd": 890.0,
+      "crash_points": [
+        "while_waiting_approval"
+      ],
+      "approval_decision": "APPROVED",
+      "scenario_note": "SIGKILL while waiting for human approval",
+      "baseline": {
+        "run_id": "baseline-A08",
+        "status": "COMPLETED",
+        "completed": true,
+        "worker_pids": [
+          19113,
+          19187
+        ],
+        "crashes": [
+          {
+            "crash_point": "while_waiting_approval",
+            "killed_pid": 19113,
+            "exit_code": -9,
+            "killed_at": 1796798690.779382
+          }
+        ],
+        "expected_effects": 3,
+        "actual_external_effects": 3,
+        "duplicate_effects": 0,
+        "lost_progress_attempts": 1,
+        "llm_calls_total": 3,
+        "wasted_llm_steps": 1,
+        "total_tokens_in": 1518,
+        "total_tokens_out": 662,
+        "wasted_tokens": 867,
+        "total_cost_usd": 0.00081128,
+        "wasted_cost_usd": 0.00032412,
+        "wall_time_ms": 17204.55
+      },
+      "durable": {
+        "run_id": "durable-A08",
+        "status": "COMPLETED",
+        "worker_pids": [
+          19195,
+          19219
+        ],
+        "crashes": [
+          {
+            "crash_point": "while_waiting_approval",
+            "killed_pid": 19195,
+            "exit_code": -9,
+            "killed_at": 1796798709.099617
+          }
+        ],
+        "expected_effects": 3,
+        "actual_external_effects": 3,
+        "duplicate_effects": 0,
+        "replayed_steps": 1,
+        "idempotent_receipt_hits": 0,
+        "llm_steps_executed": 2,
+        "wasted_llm_steps": 0,
+        "llm_tokens_in": 951,
+        "llm_tokens_out": 365,
+        "llm_cost_usd": 0.00048836,
+        "checkpoint_writes": 5,
+        "checkpoint_latencies_ms": [
+          3.794,
+          0.818,
+          0.75,
+          0.917,
+          1.166
+        ],
+        "wall_time_ms": 11665.0,
+        "approval_required": true,
+        "approval_decision": "APPROVED"
+      }
+    },
+    {
+      "workflow_id": "A09",
+      "category": "approval",
+      "workflow_type": "refund",
+      "order_id": "ORD-6009",
+      "amount_usd": 775.0,
+      "crash_points": [
+        "while_waiting_approval",
+        "after_tool_before_journal"
+      ],
+      "approval_decision": "APPROVED",
+      "scenario_note": "Double SIGKILL: waiting approval + after approved refund before journal",
+      "baseline": {
+        "run_id": "baseline-A09",
+        "status": "COMPLETED",
+        "completed": true,
+        "worker_pids": [
+          19114,
+          19188,
+          19194
+        ],
+        "crashes": [
+          {
+            "crash_point": "while_waiting_approval",
+            "killed_pid": 19114,
+            "exit_code": -9,
+            "killed_at": 1796798690.9286668
+          },
+          {
+            "crash_point": "after_tool_before_journal",
+            "killed_pid": 19188,
+            "exit_code": -9,
+            "killed_at": 1796798698.446914
+          }
+        ],
+        "expected_effects": 3,
+        "actual_external_effects": 4,
+        "duplicate_effects": 1,
+        "lost_progress_attempts": 2,
+        "llm_calls_total": 4,
+        "wasted_llm_steps": 2,
+        "total_tokens_in": 2086,
+        "total_tokens_out": 985,
+        "wasted_tokens": 1751,
+        "total_cost_usd": 0.00114496,
+        "wasted_cost_usd": 0.00065504,
+        "wall_time_ms": 26701.73
+      },
+      "durable": {
+        "run_id": "durable-A09",
+        "status": "COMPLETED",
+        "worker_pids": [
+          19222,
+          19229,
+          19230
+        ],
+        "crashes": [
+          {
+            "crash_point": "while_waiting_approval",
+            "killed_pid": 19222,
+            "exit_code": -9,
+            "killed_at": 1796798719.810231
+          },
+          {
+            "crash_point": "after_tool_before_journal",
+            "killed_pid": 19229,
+            "exit_code": -9,
+            "killed_at": 1796798720.065581
+          }
+        ],
+        "expected_effects": 3,
+        "actual_external_effects": 3,
+        "duplicate_effects": 0,
+        "replayed_steps": 2,
+        "idempotent_receipt_hits": 1,
+        "llm_steps_executed": 2,
+        "wasted_llm_steps": 0,
+        "llm_tokens_in": 952,
+        "llm_tokens_out": 383,
+        "llm_cost_usd": 0.00049592,
+        "checkpoint_writes": 5,
+        "checkpoint_latencies_ms": [
+          2.144,
+          0.58,
+          0.546,
+          0.454,
+          1.156
+        ],
+        "wall_time_ms": 12774.98,
+        "approval_required": true,
+        "approval_decision": "APPROVED"
+      }
+    },
+    {
+      "workflow_id": "A10",
+      "category": "approval",
+      "workflow_type": "fraud_suspension",
+      "order_id": "ORD-6010",
+      "amount_usd": 0.0,
+      "crash_points": [
+        "while_waiting_approval",
+        "after_tool_before_journal"
+      ],
+      "approval_decision": "APPROVED",
+      "scenario_note": "Double SIGKILL: waiting approval + after approved suspension before journal",
+      "baseline": {
+        "run_id": "baseline-A10",
+        "status": "COMPLETED",
+        "completed": true,
+        "worker_pids": [
+          19115,
+          19137,
+          19191
+        ],
+        "crashes": [
+          {
+            "crash_point": "while_waiting_approval",
+            "killed_pid": 19115,
+            "exit_code": -9,
+            "killed_at": 1796798689.275867
+          },
+          {
+            "crash_point": "after_tool_before_journal",
+            "killed_pid": 19137,
+            "exit_code": -9,
+            "killed_at": 1796798694.981379
+          }
+        ],
+        "expected_effects": 2,
+        "actual_external_effects": 3,
+        "duplicate_effects": 1,
+        "lost_progress_attempts": 2,
+        "llm_calls_total": 4,
+        "wasted_llm_steps": 2,
+        "total_tokens_in": 1912,
+        "total_tokens_out": 656,
+        "wasted_tokens": 1487,
+        "total_cost_usd": 0.00095072,
+        "wasted_cost_usd": 0.00055128,
+        "wall_time_ms": 19154.68
+      },
+      "durable": {
+        "run_id": "durable-A10",
+        "status": "COMPLETED",
+        "worker_pids": [
+          19196,
+          19220,
+          19221
+        ],
+        "crashes": [
+          {
+            "crash_point": "while_waiting_approval",
+            "killed_pid": 19196,
+            "exit_code": -9,
+            "killed_at": 1796798709.140525
+          },
+          {
+            "crash_point": "after_tool_before_journal",
+            "killed_pid": 19220,
+            "exit_code": -9,
+            "killed_at": 1796798709.524126
+          }
+        ],
+        "expected_effects": 2,
+        "actual_external_effects": 2,
+        "duplicate_effects": 0,
+        "replayed_steps": 2,
+        "idempotent_receipt_hits": 1,
+        "llm_steps_executed": 2,
+        "wasted_llm_steps": 0,
+        "llm_tokens_in": 828,
+        "llm_tokens_out": 259,
+        "llm_cost_usd": 0.00040168,
+        "checkpoint_writes": 4,
+        "checkpoint_latencies_ms": [
+          1.356,
+          0.777,
+          0.591,
+          0.658
+        ],
+        "wall_time_ms": 9253.92,
+        "approval_required": true,
+        "approval_decision": "APPROVED"
+      }
+    }
+  ]
+}

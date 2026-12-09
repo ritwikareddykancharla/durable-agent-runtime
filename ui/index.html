@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Durable Agent Runtime — SIGKILL Crash-Recovery Timeline Inspector</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">WAL</div>
+      <div>
+        <h1>Durable Agent Runtime</h1>
+        <p class="subtitle">Postgres/SQLite WAL Checkpoints · Idempotent Tools · Human Approval Gates · Real OS <code>SIGKILL (-9)</code> Recovery</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <select id="demoCrashSelect" class="select">
+        <option value="after_tool_before_journal">Crash: After Tool Effect, Before Journal</option>
+        <option value="after_plan">Crash: After Step 0 LLM Plan</option>
+        <option value="while_waiting_approval">Crash: While Waiting Human Approval</option>
+      </select>
+      <button id="runDemoBtn" class="btn btn-danger">Trigger Real OS SIGKILL (-9) Demo</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="tabs">
+      <button class="tab active" data-tab="inspector">Crash-Recovery Timeline Inspector</button>
+      <button class="tab" data-tab="benchmark">30-Run Benchmark Comparison</button>
+      <button class="tab" data-tab="architecture">Architecture Diagram</button>
+    </nav>
+
+    <section id="kpiStrip" class="kpi-grid"></section>
+
+    <!-- TAB 1: TIMELINE INSPECTOR -->
+    <section id="tab-inspector" class="tab-panel active">
+      <div class="inspector-layout">
+        <aside class="run-list-panel card">
+          <div class="panel-header">
+            <h2>Live Benchmark Traces</h2>
+            <div class="filter-pills">
+              <button class="pill active" data-filter="all">All (30)</button>
+              <button class="pill" data-filter="crash">SIGKILL (10)</button>
+              <button class="pill" data-filter="approval">Approval (10)</button>
+              <button class="pill" data-filter="normal">Normal (10)</button>
+            </div>
+          </div>
+          <div id="runList" class="run-list"></div>
+        </aside>
+
+        <div id="runDetail" class="run-detail-panel">
+          <div class="card empty-state">Select a workflow on the left to inspect its OS worker PID handoff, SIGKILL timestamp, replayed checkpoints, and external effect ledger.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: BENCHMARK COMPARISON -->
+    <section id="tab-benchmark" class="tab-panel">
+      <div class="card">
+        <div class="panel-header">
+          <h2>Baseline (In-Memory Non-Durable) vs. Durable Agent Runtime</h2>
+          <span id="benchMeta" class="muted"></span>
+        </div>
+        <div class="table-wrap">
+          <table id="comparisonTable" class="data-table"></table>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 20px;">
+        <div class="panel-header">
+          <h2>All 30 Workflows Breakdown</h2>
+        </div>
+        <div class="table-wrap">
+          <table id="workflowTable" class="data-table"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ARCHITECTURE -->
+    <section id="tab-architecture" class="tab-panel">
+      <div class="card arch-card">
+        <div class="panel-header">
+          <h2>System Architecture (Excalidraw SVG)</h2>
+          <a href="/doc/architecture.svg" target="_blank" class="btn btn-secondary">Open SVG</a>
+        </div>
+        <div class="svg-wrap">
+          <img src="/doc/architecture.svg" alt="Durable Agent Runtime Architecture" />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
