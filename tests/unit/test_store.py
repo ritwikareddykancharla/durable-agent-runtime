@@ -10,6 +10,7 @@ import pytest
 from durable_agent.models import ApprovalStatus, RunStatus, StepStatus, StepType, WorkflowInput
 from durable_agent.store import (
     DurableStateStore,
+    StaleLeaseError,
     is_postgres_dsn,
     translate_ddl_for_postgres,
     translate_sql_for_postgres,
@@ -93,6 +94,7 @@ def test_sqlite_wal_create_commit_and_replay(tmp_path: Path) -> None:
     assert refreshed is not None
     assert refreshed.current_step_index == 1
     assert refreshed.llm_tokens_in == 250
+    assert refreshed.checkpoint_writes == 1
 
 
 def test_idempotent_effect_unique_constraint_prevents_duplicates(tmp_path: Path) -> None:
@@ -156,6 +158,50 @@ def test_dead_pid_lease_reclamation_and_fencing(tmp_path: Path) -> None:
 
     events = [e.event_type for e in store.list_events(run.run_id)]
     assert "LEASE_RECLAIMED" in events
+
+    # Stale fencing token (1) is rejected on renew_lease, commit_step, record_idempotent_effect, and complete_run
+    assert store.renew_lease(run.run_id, "dead-worker", expected_fencing_token=1) is False
+    assert store.renew_lease(run.run_id, "live-worker", expected_fencing_token=2) is True
+
+    with pytest.raises(StaleLeaseError):
+        store.commit_step(
+            run_id=run.run_id,
+            step_index=0,
+            step_type=StepType.LLM_PLAN,
+            step_name="plan_workflow",
+            status=StepStatus.COMMITTED,
+            input_data={},
+            output_data={"summary": "zombie"},
+            worker_id="dead-worker",
+            worker_pid=999999,
+            expected_fencing_token=1,
+        )
+
+    with pytest.raises(StaleLeaseError):
+        store.record_idempotent_effect(
+            idempotency_key="zombie-key",
+            run_id=run.run_id,
+            step_index=1,
+            tool_name="issue_refund",
+            args_hash="z",
+            args_data={},
+            receipt_data={},
+            external_ref="REF-Z",
+            amount_usd=10.0,
+            worker_pid=999999,
+            expected_fencing_token=1,
+        )
+
+    with pytest.raises(StaleLeaseError):
+        store.complete_run(
+            run_id=run.run_id,
+            status=RunStatus.FAILED,
+            output_data=None,
+            worker_id="dead-worker",
+            worker_pid=999999,
+            error="zombie failure",
+            expected_fencing_token=1,
+        )
 
 
 def test_approval_lifecycle_transitions(tmp_path: Path) -> None:

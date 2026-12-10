@@ -166,6 +166,7 @@ class IdempotentToolExecutor:
         args: dict[str, Any],
         defaults: dict[str, Any],
         worker_pid: int,
+        expected_fencing_token: int | None = None,
     ) -> ToolExecutionResult:
         t0 = time.perf_counter()
         canonical_args = _normalize_tool_args(tool_name, args, defaults)
@@ -222,6 +223,7 @@ class IdempotentToolExecutor:
             external_ref=external_ref,
             amount_usd=amount_usd,
             worker_pid=worker_pid,
+            expected_fencing_token=expected_fencing_token,
         )
         return ToolExecutionResult(
             tool_name=tool_name,
@@ -247,6 +249,7 @@ class UnprotectedToolExecutor:
         args: dict[str, Any],
         defaults: dict[str, Any],
         worker_pid: int,
+        expected_fencing_token: int | None = None,
     ) -> ToolExecutionResult:
         t0 = time.perf_counter()
         canonical_args = _normalize_tool_args(tool_name, args, defaults)

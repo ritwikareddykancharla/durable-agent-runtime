@@ -1,4 +1,4 @@
-"""Append-only durable state store supporting PostgreSQL (psycopg) and SQLite WAL.
+"""Relational durable state store supporting SQLite WAL and a PostgreSQL (psycopg) adapter.
 
 Both backends share the exact same relational schema:
 - runs
@@ -197,6 +197,10 @@ def is_pid_alive(pid: int) -> bool:
 
 def canonical_json(data: Any) -> str:
     return json.dumps(data, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+
+
+class StaleLeaseError(RuntimeError):
+    """Raised when a worker attempts a durable write with a superseded fencing token."""
 
 
 class DurableStateStore:
@@ -503,6 +507,58 @@ class DurableStateStore:
                     return run, lease
         return None
 
+    def _assert_fencing_token(
+        self,
+        conn: Any,
+        run_id: str,
+        expected_fencing_token: int | None,
+    ) -> None:
+        if expected_fencing_token is None:
+            return
+        row = self._exec(
+            conn,
+            "SELECT fencing_token FROM worker_leases WHERE run_id = ?",
+            (run_id,),
+        ).fetchone()
+        actual = int(row["fencing_token"]) if row is not None else None
+        if actual != expected_fencing_token:
+            raise StaleLeaseError(
+                f"Stale fencing token for run {run_id}: expected {expected_fencing_token}, actual {actual}"
+            )
+
+    def renew_lease(
+        self,
+        run_id: str,
+        worker_id: str,
+        expected_fencing_token: int,
+        lease_ttl_s: float = 30.0,
+    ) -> bool:
+        """Extend an active worker lease heartbeat/expiry only if fencing_token still matches."""
+        now = time.time()
+        expires_at = now + lease_ttl_s
+        with self._connect(write=True) as conn:
+            cur = self._exec(
+                conn,
+                """
+                UPDATE worker_leases
+                SET heartbeat_at = ?, expires_at = ?
+                WHERE run_id = ? AND worker_id = ? AND fencing_token = ?
+                """,
+                (now, expires_at, run_id, worker_id, expected_fencing_token),
+            )
+            if cur.rowcount != 1:
+                return False
+            self._exec(
+                conn,
+                """
+                UPDATE runs
+                SET lease_expires_at = ?, updated_at = ?
+                WHERE run_id = ? AND lease_owner = ?
+                """,
+                (expires_at, now, run_id, worker_id),
+            )
+            return True
+
     def release_lease(self, run_id: str, worker_id: str) -> None:
         now = time.time()
         with self._connect(write=True) as conn:
@@ -574,11 +630,14 @@ class DurableStateStore:
         llm_cost_usd: float = 0.0,
         latency_ms: float = 0.0,
         idempotent_receipt_hit: bool = False,
+        expected_fencing_token: int | None = None,
     ) -> tuple[StepJournalEntry, float]:
         """Atomically persist a step checkpoint and update run aggregates.
 
-        Returns `(entry, checkpoint_ms)` where `checkpoint_ms` is the real wall-clock
-        SQL transaction commit overhead in milliseconds.
+        Returns `(entry, total_ms)` where `total_ms` is the wall-clock transaction duration
+        including commit. Note: the stored `checkpoint_ms` column records pre-commit write
+        timing (matching the recorded 30-workflow benchmark), while duplicate `(run_id, step_index)`
+        inserts are treated as idempotent no-ops without double-counting run aggregates.
         """
         t0 = time.perf_counter()
         now = time.time()
@@ -586,8 +645,8 @@ class DurableStateStore:
         out_json = canonical_json(output_data)
 
         with self._connect(write=True) as conn:
-            # First estimate write timing before committing; updated with exact post-commit ms in return value.
-            self._exec(
+            self._assert_fencing_token(conn, run_id, expected_fencing_token)
+            cur = self._exec(
                 conn,
                 """
                 INSERT INTO step_journal (
@@ -618,57 +677,58 @@ class DurableStateStore:
                     now,
                 ),
             )
-            elapsed_ms = (time.perf_counter() - t0) * 1000.0
-            self._exec(
-                conn,
-                "UPDATE step_journal SET checkpoint_ms = ? WHERE run_id = ? AND step_index = ?",
-                (round(elapsed_ms, 3), run_id, step_index),
-            )
-            self._exec(
-                conn,
-                """
-                UPDATE runs
-                SET current_step_index = CASE
-                        WHEN current_step_index < ? THEN ?
-                        ELSE current_step_index
-                    END,
-                    llm_tokens_in = llm_tokens_in + ?,
-                    llm_tokens_out = llm_tokens_out + ?,
-                    llm_cost_usd = llm_cost_usd + ?,
-                    checkpoint_writes = checkpoint_writes + 1,
-                    total_checkpoint_ms = total_checkpoint_ms + ?,
-                    updated_at = ?
-                WHERE run_id = ?
-                """,
-                (
-                    step_index + 1,
-                    step_index + 1,
-                    llm_tokens_in,
-                    llm_tokens_out,
-                    llm_cost_usd,
-                    round(elapsed_ms, 3),
-                    now,
-                    run_id,
-                ),
-            )
-            self._insert_event_in_tx(
-                conn,
-                run_id=run_id,
-                event_type="STEP_COMMITTED",
-                worker_pid=worker_pid,
-                step_index=step_index,
-                details={
-                    "step_type": step_type.value,
-                    "step_name": step_name,
-                    "status": status.value,
-                    "idempotency_key": idempotency_key,
-                    "idempotent_receipt_hit": idempotent_receipt_hit,
-                    "checkpoint_ms": round(elapsed_ms, 3),
-                    "llm_tokens_in": llm_tokens_in,
-                    "llm_tokens_out": llm_tokens_out,
-                },
-                now=now,
-            )
+            if cur.rowcount == 1:
+                elapsed_ms = (time.perf_counter() - t0) * 1000.0
+                self._exec(
+                    conn,
+                    "UPDATE step_journal SET checkpoint_ms = ? WHERE run_id = ? AND step_index = ?",
+                    (round(elapsed_ms, 3), run_id, step_index),
+                )
+                self._exec(
+                    conn,
+                    """
+                    UPDATE runs
+                    SET current_step_index = CASE
+                            WHEN current_step_index < ? THEN ?
+                            ELSE current_step_index
+                        END,
+                        llm_tokens_in = llm_tokens_in + ?,
+                        llm_tokens_out = llm_tokens_out + ?,
+                        llm_cost_usd = llm_cost_usd + ?,
+                        checkpoint_writes = checkpoint_writes + 1,
+                        total_checkpoint_ms = total_checkpoint_ms + ?,
+                        updated_at = ?
+                    WHERE run_id = ?
+                    """,
+                    (
+                        step_index + 1,
+                        step_index + 1,
+                        llm_tokens_in,
+                        llm_tokens_out,
+                        llm_cost_usd,
+                        round(elapsed_ms, 3),
+                        now,
+                        run_id,
+                    ),
+                )
+                self._insert_event_in_tx(
+                    conn,
+                    run_id=run_id,
+                    event_type="STEP_COMMITTED",
+                    worker_pid=worker_pid,
+                    step_index=step_index,
+                    details={
+                        "step_type": step_type.value,
+                        "step_name": step_name,
+                        "status": status.value,
+                        "idempotency_key": idempotency_key,
+                        "idempotent_receipt_hit": idempotent_receipt_hit,
+                        "checkpoint_ms": round(elapsed_ms, 3),
+                        "llm_tokens_in": llm_tokens_in,
+                        "llm_tokens_out": llm_tokens_out,
+                    },
+                    now=now,
+                )
 
         total_ms = round((time.perf_counter() - t0) * 1000.0, 3)
         entry = self.get_step(run_id, step_index)
@@ -706,6 +766,7 @@ class DurableStateStore:
         external_ref: str,
         amount_usd: float,
         worker_pid: int,
+        expected_fencing_token: int | None = None,
     ) -> tuple[IdempotentEffect, bool]:
         """Atomically record an idempotent tool effect via UNIQUE(idempotency_key) + ON CONFLICT DO NOTHING.
 
@@ -718,6 +779,7 @@ class DurableStateStore:
         created = False
 
         with self._connect(write=True) as conn:
+            self._assert_fencing_token(conn, run_id, expected_fencing_token)
             cur = self._exec(
                 conn,
                 """
@@ -1004,33 +1066,64 @@ class DurableStateStore:
         worker_id: str,
         worker_pid: int,
         error: str | None = None,
+        expected_fencing_token: int | None = None,
     ) -> RunRecord:
         now = time.time()
         out_json = canonical_json(output_data) if output_data is not None else None
         with self._connect(write=True) as conn:
-            self._exec(
-                conn,
-                """
-                UPDATE runs
-                SET status = ?, output_json = ?, lease_owner = NULL, lease_expires_at = NULL,
-                    updated_at = ?, completed_at = ?, error = ?
-                WHERE run_id = ?
-                """,
-                (status.value, out_json, now, now, error, run_id),
-            )
-            self._exec(
-                conn,
-                "DELETE FROM worker_leases WHERE run_id = ? AND worker_id = ?",
-                (run_id, worker_id),
-            )
-            self._insert_event_in_tx(
-                conn,
-                run_id=run_id,
-                event_type=f"RUN_{status.value}",
-                worker_pid=worker_pid,
-                details={"status": status.value, "error": error},
-                now=now,
-            )
+            self._assert_fencing_token(conn, run_id, expected_fencing_token)
+            if status == RunStatus.FAILED:
+                cur = self._exec(
+                    conn,
+                    """
+                    UPDATE runs
+                    SET status = ?, output_json = ?, lease_owner = NULL, lease_expires_at = NULL,
+                        updated_at = ?, completed_at = ?, error = ?
+                    WHERE run_id = ? AND status NOT IN (?, ?)
+                    """,
+                    (
+                        status.value,
+                        out_json,
+                        now,
+                        now,
+                        error,
+                        run_id,
+                        RunStatus.COMPLETED.value,
+                        RunStatus.REJECTED.value,
+                    ),
+                )
+            else:
+                cur = self._exec(
+                    conn,
+                    """
+                    UPDATE runs
+                    SET status = ?, output_json = ?, lease_owner = NULL, lease_expires_at = NULL,
+                        updated_at = ?, completed_at = ?, error = ?
+                    WHERE run_id = ?
+                    """,
+                    (status.value, out_json, now, now, error, run_id),
+                )
+            if expected_fencing_token is not None:
+                self._exec(
+                    conn,
+                    "DELETE FROM worker_leases WHERE run_id = ? AND worker_id = ? AND fencing_token = ?",
+                    (run_id, worker_id, expected_fencing_token),
+                )
+            else:
+                self._exec(
+                    conn,
+                    "DELETE FROM worker_leases WHERE run_id = ? AND worker_id = ?",
+                    (run_id, worker_id),
+                )
+            if cur.rowcount == 1:
+                self._insert_event_in_tx(
+                    conn,
+                    run_id=run_id,
+                    event_type=f"RUN_{status.value}",
+                    worker_pid=worker_pid,
+                    details={"status": status.value, "error": error},
+                    now=now,
+                )
         run = self.get_run(run_id)
         assert run is not None
         return run

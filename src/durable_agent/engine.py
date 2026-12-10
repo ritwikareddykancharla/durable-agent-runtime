@@ -20,7 +20,7 @@ from durable_agent.models import (
     StepType,
     WorkflowInput,
 )
-from durable_agent.store import DurableStateStore
+from durable_agent.store import DurableStateStore, StaleLeaseError
 from durable_agent.tools import IdempotentToolExecutor, UnprotectedToolExecutor
 
 CrashHook = Callable[[str, dict[str, Any]], None]
@@ -100,7 +100,10 @@ class DurableAgentEngine:
                     llm_tokens_out=llm_res.tokens_out,
                     llm_cost_usd=llm_res.cost_usd,
                     latency_ms=llm_res.latency_ms,
+                    expected_fencing_token=lease.fencing_token,
                 )
+                # Always adopt the canonical committed plan in case a concurrent worker won the step-0 race.
+                plan = ExecutionPlan.model_validate(entry.output_data)
                 journal[0] = entry
                 if crash_hook is not None:
                     crash_hook("after_plan", {"run_id": run_id, "step_index": 0, "pid": pid})
@@ -134,6 +137,7 @@ class DurableAgentEngine:
                         output_data={"rejected_step": idx, "tool_name": action.tool_name},
                         worker_id=wid,
                         worker_pid=pid,
+                        expected_fencing_token=lease.fencing_token,
                     )
 
                 # Check human approval policy before executing side effect
@@ -182,6 +186,7 @@ class DurableAgentEngine:
                             },
                             worker_id=wid,
                             worker_pid=pid,
+                            expected_fencing_token=lease.fencing_token,
                         )
                         return self.store.complete_run(
                             run_id=run_id,
@@ -195,10 +200,15 @@ class DurableAgentEngine:
                             },
                             worker_id=wid,
                             worker_pid=pid,
+                            expected_fencing_token=lease.fencing_token,
                         )
 
                     if existing_apr.status == ApprovalStatus.APPROVED:
                         approval_status_str = "approved"
+
+                # Renew lease heartbeat before side-effecting step
+                if not self.store.renew_lease(run_id, wid, lease.fencing_token, lease_ttl_s=lease_ttl_s):
+                    raise StaleLeaseError(f"Lease lost before tool step {idx} for run {run_id}")
 
                 # Execute tool with deterministic idempotency key
                 tool_res = self.tools.execute(
@@ -208,6 +218,7 @@ class DurableAgentEngine:
                     args=action.args,
                     defaults=defaults,
                     worker_pid=pid,
+                    expected_fencing_token=lease.fencing_token,
                 )
 
                 # Critical distributed-systems crash window:
@@ -240,6 +251,7 @@ class DurableAgentEngine:
                     idempotency_key=tool_res.idempotency_key,
                     latency_ms=tool_res.latency_ms,
                     idempotent_receipt_hit=tool_res.idempotent_receipt_hit,
+                    expected_fencing_token=lease.fencing_token,
                 )
                 journal[idx] = entry
                 receipts.append(tool_res.receipt)
@@ -276,6 +288,7 @@ class DurableAgentEngine:
                     llm_tokens_out=sum_res.tokens_out,
                     llm_cost_usd=sum_res.cost_usd,
                     latency_ms=sum_res.latency_ms,
+                    expected_fencing_token=lease.fencing_token,
                 )
                 journal[final_idx] = entry
 
@@ -289,16 +302,25 @@ class DurableAgentEngine:
                 },
                 worker_id=wid,
                 worker_pid=pid,
+                expected_fencing_token=lease.fencing_token,
             )
+        except StaleLeaseError:
+            current = self.store.get_run(run_id)
+            assert current is not None
+            return current
         except Exception as exc:
-            self.store.complete_run(
-                run_id=run_id,
-                status=RunStatus.FAILED,
-                output_data=None,
-                worker_id=wid,
-                worker_pid=pid,
-                error=str(exc),
-            )
+            try:
+                self.store.complete_run(
+                    run_id=run_id,
+                    status=RunStatus.FAILED,
+                    output_data=None,
+                    worker_id=wid,
+                    worker_pid=pid,
+                    error=str(exc),
+                    expected_fencing_token=lease.fencing_token,
+                )
+            except StaleLeaseError:
+                pass
             raise
 
 
