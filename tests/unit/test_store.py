@@ -241,3 +241,64 @@ def test_approval_lifecycle_transitions(tmp_path: Path) -> None:
             decided_by="bob",
             note="Duplicate approve",
         )
+
+
+def test_fencing_token_stays_monotonic_across_approval_pause(tmp_path: Path) -> None:
+    store = DurableStateStore(f"sqlite:///{tmp_path / 'mono.db'}")
+    run = store.create_run(_sample_workflow(amount=775.0))
+
+    lease1 = store.acquire_lease_for_run(run.run_id, worker_id="w-1", worker_pid=os.getpid())
+    assert lease1 is not None and lease1.fencing_token == 1
+
+    # Pause for approval deletes the lease row
+    store.create_or_get_approval_request(
+        run_id=run.run_id,
+        step_index=1,
+        action_name="issue_refund",
+        risk_reason="HIGH_VALUE_REFUND",
+        amount_usd=775.0,
+        payload_data={"amount_usd": 775.0},
+        worker_id="w-1",
+        worker_pid=os.getpid(),
+        expected_fencing_token=lease1.fencing_token,
+    )
+    assert store.get_lease(run.run_id) is None
+
+    store.decide_approval(
+        run_id=run.run_id,
+        decision=ApprovalStatus.APPROVED,
+        decided_by="ops-reviewer",
+        note="Approved",
+    )
+
+    # Next worker must receive fencing_token == 2 (never reset to 1)
+    lease2 = store.acquire_lease_for_run(run.run_id, worker_id="w-2", worker_pid=os.getpid())
+    assert lease2 is not None and lease2.fencing_token == 2
+
+    # A stalled pre-pause worker holding token 1 is now fenced out on both commit_step and create_or_get_approval_request
+    with pytest.raises(StaleLeaseError):
+        store.commit_step(
+            run_id=run.run_id,
+            step_index=1,
+            step_type=StepType.TOOL_CALL,
+            step_name="issue_refund",
+            status=StepStatus.COMMITTED,
+            input_data={},
+            output_data={"status": "STALE"},
+            worker_id="w-1",
+            worker_pid=os.getpid(),
+            expected_fencing_token=lease1.fencing_token,
+        )
+
+    with pytest.raises(StaleLeaseError):
+        store.create_or_get_approval_request(
+            run_id=run.run_id,
+            step_index=2,
+            action_name="suspend_account",
+            risk_reason="STALE_PAUSE",
+            amount_usd=0.0,
+            payload_data={},
+            worker_id="w-1",
+            worker_pid=os.getpid(),
+            expected_fencing_token=lease1.fencing_token,
+        )

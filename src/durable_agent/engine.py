@@ -154,6 +154,7 @@ class DurableAgentEngine:
                             payload_data=action.args,
                             worker_id=wid,
                             worker_pid=pid,
+                            expected_fencing_token=lease.fencing_token,
                         )
                         if crash_hook is not None:
                             crash_hook(

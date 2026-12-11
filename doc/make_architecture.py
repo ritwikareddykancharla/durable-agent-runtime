@@ -28,8 +28,8 @@ from excal import (
 def build() -> Diagram:
     d = Diagram()
     d.title(
-        "Durable Agent Runtime — Checkpoints, Idempotent Tools & Real SIGKILL Recovery",
-        "Postgres / SQLite WAL append-only store · Fencing leases · Deterministic SHA-256 receipts · Human approval gate",
+        "Durable Agent Runtime — Journaled Steps, Idempotent Tools & SIGKILL Recovery",
+        "PostgreSQL / SQLite WAL state store · Monotonic fencing leases · Deterministic receipts · Approval gate",
         x=50,
         y=20,
     )
@@ -67,7 +67,7 @@ def build() -> Diagram:
         165,
         186,
         92,
-        "Worker Process A\n(PID 41203)\nAcquires Fencing Lease",
+        "Worker Process A\n(PID 18996)\nAcquires Fencing Lease",
         bg=BG_VIOLET,
         stroke=STROKE_VIOLET,
         size=14,
@@ -78,7 +78,7 @@ def build() -> Diagram:
         165,
         186,
         92,
-        "REAL OS SIGKILL\nos.kill(pid, -9)\nMid-Run Crash!",
+        "OS SIGKILL\nos.kill(pid, SIGKILL)\nexit code -9",
         bg=BG_RED,
         stroke=RED,
         size=14,
@@ -91,7 +91,7 @@ def build() -> Diagram:
         305,
         396,
         142,
-        "Recovery Worker Process B (New PID 41289)\n1. Detects dead PID -> Reclaims Lease (token + 1)\n2. Replays committed step_journal (0 wasted LLM)\n3. Hits idempotent_effects cache (0 duplicate tools)",
+        "Recovery Worker Process B (New PID 19003)\n1. Detects dead PID -> Reclaims Lease (token + 1)\n2. Replays committed step_journal (0 wasted LLM)\n3. Hits idempotent_effects cache (0 duplicate tools)",
         bg=BG_GREEN,
         stroke=STROKE_GREEN,
         size=14,
@@ -121,8 +121,8 @@ def build() -> Diagram:
         size=14,
     )
 
-    # Bottom: Durable WAL State Store
-    d.group(50, 545, 1150, 195, "Append-Only Durable State Store (PostgreSQL / SQLite WAL · synchronous=FULL)", color=STROKE_GREEN)
+    # Bottom: Relational WAL State Store
+    d.group(50, 545, 1150, 195, "Relational State Store (PostgreSQL / SQLite WAL · synchronous=FULL)", color=STROKE_GREEN)
     d.box(
         "runs_tbl",
         72,
@@ -151,7 +151,7 @@ def build() -> Diagram:
         590,
         218,
         126,
-        "idempotent_effects\nPK(idempotency_key)\nON CONFLICT DO NOTHING\nimmutable receipt cache",
+        "idempotent_effects\nPRIMARY KEY (idempotency_key)\nON CONFLICT DO NOTHING\ncached tool receipts",
         bg=BG_ORANGE,
         stroke=STROKE_YELLOW,
         size=13,
@@ -173,7 +173,7 @@ def build() -> Diagram:
         590,
         177,
         126,
-        "external_effect_ledger\n& run_events\naudit proof:\n0 duplicates",
+        "external_effect_ledger\n& run_events\nsame-TX simulated\neffect log",
         bg=BG_GRAY,
         size=13,
     )
@@ -204,7 +204,7 @@ def build() -> Diagram:
     d.arrow([(470, 447), (470, 590)], start="worker2", end="journal_tbl", label="replay / commit", label_at=(358, 514), color=STROKE_GREEN, both=True)
 
     # 9. Tools -> idempotent_effects (dedicated right-side channel at y=516)
-    d.arrow([(1045, 447), (1045, 516), (648, 516), (648, 590)], start="tools", end="idem_tbl", label="UNIQUE(idempotency_key)", label_at=(882, 494), color=STROKE_YELLOW)
+    d.arrow([(1045, 447), (1045, 516), (648, 516), (648, 590)], start="tools", end="idem_tbl", label="PRIMARY KEY (idempotency_key)", label_at=(860, 494), color=STROKE_YELLOW)
 
     # 10. Tools -> external_effect_ledger (only on first insert)
     d.arrow([(1130, 447), (1130, 590)], start="tools", end="ledger_tbl", label="1st exec", label_at=(1138, 514), color=GRAY)

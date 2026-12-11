@@ -402,13 +402,14 @@ class DurableStateStore:
                 conn, "SELECT * FROM worker_leases WHERE run_id = ?", (run_id,)
             ).fetchone()
             reclaimed_from_pid: int | None = None
-            fencing_token = 1
+            prev_attempt_count = int(run_row["attempt_count"])
+            fencing_token = max(1, prev_attempt_count + 1)
 
             if lease_row:
                 prev_pid = int(lease_row["worker_pid"])
                 prev_expires = float(lease_row["expires_at"])
                 prev_owner = str(lease_row["worker_id"])
-                fencing_token = int(lease_row["fencing_token"]) + 1
+                fencing_token = max(fencing_token, int(lease_row["fencing_token"]) + 1)
                 lease_expired = prev_expires <= now
                 owner_dead = (prev_pid != worker_pid) and (not is_pid_alive(prev_pid))
                 if not lease_expired and not owner_dead and prev_owner != worker_id:
@@ -921,10 +922,12 @@ class DurableStateStore:
         payload_data: dict[str, Any],
         worker_id: str,
         worker_pid: int,
+        expected_fencing_token: int | None = None,
     ) -> ApprovalRequest:
         now = time.time()
         approval_id = f"apr-{uuid.uuid4().hex[:10]}"
         with self._connect(write=True) as conn:
+            self._assert_fencing_token(conn, run_id, expected_fencing_token)
             cur = self._exec(
                 conn,
                 """
